@@ -1,0 +1,5 @@
+# dsh-token-burn bundle patch: insert one host row; its client half is
+# declared by package.json "dsh.client" and served by the web app.
+- insert:
+    - id: token-panel
+      name: dsh-token-burn

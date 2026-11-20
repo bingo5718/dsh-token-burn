@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最近 Token 消耗 · dsh-token-panel preview</title>
+<style>
+.dtp-root{--dtp-blue:#2b7fff;--dtp-green:#22c55e;--dtp-yellow:#f5b400;--dtp-text:var(--dsw-alias-label-primary,#1f2329);--dtp-muted:var(--dsw-alias-label-secondary,#6b7280);--dtp-faint:var(--dsw-alias-label-tertiary,#98a1ad);--dtp-line:var(--dsw-alias-border-l1,rgba(15,23,42,.09));--dtp-track:rgba(15,23,42,.06);--dtp-card:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.72));font-size:13px;line-height:1.45;color:var(--dtp-text);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.dtp-root *,.dtp-root *::before,.dtp-root *::after{box-sizing:border-box}
+.dtp-root button{font-family:inherit}
+.dtp-head{display:flex;flex-direction:column;gap:0}
+.dtp-title{display:flex;align-items:center;gap:9px;margin:0;font-size:18px;line-height:1.3;font-weight:650;letter-spacing:-.01em;color:var(--dtp-text)}
+.dtp-title-mark{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,rgba(43,127,255,.16),rgba(245,180,0,.18));border:1px solid rgba(43,127,255,.16);flex:none}
+.dtp-title-mark i{display:block;width:10px;height:10px;border-radius:3px;background:linear-gradient(90deg,var(--dtp-blue) 0 33%,var(--dtp-green) 33% 66%,var(--dtp-yellow) 66% 100%)}
+.dtp-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.dtp-tabs{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9px;background:rgba(15,23,42,.05);border:1px solid var(--dtp-line)}
+.dtp-tab{appearance:none;border:0;background:transparent;color:var(--dtp-muted);font-size:12px;line-height:18px;font-weight:550;padding:5px 11px;border-radius:7px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.dtp-tab:hover{color:var(--dtp-text)}
+.dtp-tab.is-active{background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dtp-text);box-shadow:0 1px 2px rgba(15,23,42,.10),0 0 0 1px rgba(15,23,42,.04)}
+.dtp-count{margin-left:auto;color:var(--dtp-muted);font-size:12px;white-space:nowrap}
+.dtp-count b{color:var(--dtp-text);font-weight:600}
+.dtp-refresh{appearance:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--dtp-faint);cursor:pointer;padding:0}
+.dtp-refresh:hover{background:rgba(15,23,42,.05);color:var(--dtp-text)}
+.dtp-refresh.is-busy svg{animation:dtp-spin 1s linear infinite}
+@keyframes dtp-spin{to{transform:rotate(360deg)}}
+.dtp-legend{display:flex;align-items:center;gap:16px;margin-top:11px;color:var(--dtp-muted);font-size:11.5px}
+.dtp-legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dtp-dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
+.dtp-dot-input,.dtp-bar-input{background:var(--dtp-blue)}
+.dtp-dot-output,.dtp-bar-output{background:var(--dtp-green)}
+.dtp-dot-cache,.dtp-bar-cache{background:var(--dtp-yellow)}
+.dtp-rows{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.dtp-model{min-width:0}
+.dtp-model-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:6px}
+.dtp-model-name{font-weight:600;font-size:13px;color:var(--dtp-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtp-model-total{color:var(--dtp-muted);font-size:12px;white-space:nowrap}
+.dtp-model-total b{color:var(--dtp-text);font-weight:600}
+.dtp-model-cost{margin-left:6px;color:var(--dtp-faint);font-size:11.5px}
+.dtp-track{display:flex;width:100%;height:12px;border-radius:999px;background:var(--dtp-track);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(15,23,42,.025)}
+.dtp-track>span{display:block;height:100%;min-width:0;transition:width .35s cubic-bezier(.2,.7,.3,1)}
+.dtp-track>span+span{box-shadow:inset 1px 0 0 rgba(255,255,255,.28)}
+.dtp-cards{display:flex;flex-direction:column;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid var(--dtp-line)}
+.dtp-card{background:var(--dtp-card);border:1px solid var(--dtp-line);border-radius:14px;padding:12px 14px;transition:border-color .15s,box-shadow .15s}
+.dtp-card:hover{border-color:rgba(15,23,42,.16);box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.dtp-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.dtp-card-id{min-width:0}
+.dtp-card-model{font-weight:600;font-size:13.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtp-card-sub{margin-top:3px;color:var(--dtp-faint);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:600px}
+.dtp-card-amount{text-align:right;white-space:nowrap;flex:none}
+.dtp-card-total{font-size:20px;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+.dtp-card-time{margin-top:2px;color:var(--dtp-faint);font-size:11.5px}
+.dtp-card-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px dashed var(--dtp-line);color:var(--dtp-muted);font-size:11.5px}
+.dtp-stat{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.dtp-stat b{color:var(--dtp-text);font-weight:600}
+.dtp-cost{margin-left:auto;white-space:nowrap}
+.dtp-cost b{color:var(--dtp-text);font-weight:600}
+.dtp-view{appearance:none;border:1px solid var(--dtp-line);background:transparent;color:var(--dtp-text);font-size:11.5px;font-weight:550;line-height:18px;padding:3px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.dtp-view:hover{background:rgba(15,23,42,.05)}
+.dtp-detail{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,.03);border:1px solid var(--dtp-line)}
+.dtp-detail-row{display:flex;gap:12px;padding:2px 0;font-size:11.5px}
+.dtp-detail-k{flex:none;width:64px;color:var(--dtp-faint)}
+.dtp-detail-v{min-width:0;color:var(--dtp-text);word-break:break-all;font-variant-numeric:tabular-nums}
+.dtp-note{margin-top:12px;color:var(--dtp-faint);font-size:11px;text-align:right}
+.dtp-skeleton{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.dtp-sk-row{height:12px;border-radius:999px;background:linear-gradient(90deg,rgba(15,23,42,.05),rgba(15,23,42,.09),rgba(15,23,42,.05));background-size:200% 100%;animation:dtp-shine 1.4s ease-in-out infinite}
+@keyframes dtp-shine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.dtp-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;padding:28px 16px;text-align:center;color:var(--dtp-muted)}
+.dtp-state-icon{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:rgba(15,23,42,.05);color:var(--dtp-faint)}
+.dtp-state-title{font-size:13.5px;font-weight:600;color:var(--dtp-text)}
+.dtp-state-text{font-size:12px;max-width:460px;line-height:1.55;color:var(--dtp-muted);word-break:break-word}
+.dtp-retry{appearance:none;margin-top:2px;border:1px solid var(--dtp-line);background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dtp-text);font-size:12px;font-weight:550;padding:5px 14px;border-radius:8px;cursor:pointer}
+.dtp-retry:hover{background:rgba(15,23,42,.04)}
+.dtp-banner{margin-top:12px;padding:7px 11px;border-radius:9px;background:rgba(217,119,6,.09);border:1px solid rgba(217,119,6,.2);color:#a16207;font-size:11.5px}
+.dtp-embedded{padding:0;margin:0}
+.dtp-trigger{appearance:none;display:inline-flex;align-items:center;gap:6px;max-width:100%;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-tertiary,#8b93a1);font-size:12px;line-height:18px;padding:4px 7px;cursor:pointer;white-space:nowrap}
+.dtp-trigger:hover{background:rgba(127,127,127,.08);color:var(--dsw-alias-label-secondary,#6b7280)}
+.dtp-trigger-mark{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none;background:linear-gradient(90deg,var(--dtp-blue,#2b7fff) 0 33%,var(--dtp-green,#22c55e) 33% 66%,var(--dtp-yellow,#f5b400) 66% 100%)}
+.dtp-trigger:not(.is-wide) .dtp-trigger-label{display:none}
+.dtp-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(15,23,42,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.dtp-modal{position:relative;width:min(1080px,100%);max-height:88vh;overflow:auto;overscroll-behavior:contain;border-radius:20px;padding:22px 24px 24px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#fff) 92%,transparent);border:1px solid rgba(255,255,255,.55);box-shadow:0 30px 80px rgba(15,23,42,.35),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);animation:dtp-pop .18s ease-out}
+@keyframes dtp-pop{from{opacity:0;transform:translateY(6px) scale(.995)}to{opacity:1;transform:none}}
+.dtp-close{appearance:none;position:absolute;right:14px;top:14px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--dtp-faint,rgba(15,23,42,.45));cursor:pointer;z-index:2}
+.dtp-close:hover{background:rgba(15,23,42,.06);color:var(--dtp-text,#1f2329)}
+.dtp-modal .dtp-head{padding-right:34px}
+.dtp-modal::-webkit-scrollbar{width:10px}
+.dtp-modal::-webkit-scrollbar-thumb{background:rgba(15,23,42,.16);border-radius:999px;border:3px solid transparent;background-clip:content-box}
+@media (max-width:760px){
+.dtp-overlay{padding:12px;align-items:flex-start}
+.dtp-modal{max-height:94vh;padding:18px 16px 18px;border-radius:16px}
+.dtp-card-total{font-size:18px}
+.dtp-card-sub{max-width:320px}
+.dtp-card-foot{gap:9px 12px}
+.dtp-cost{margin-left:0}
+.dtp-detail-k{width:56px}
+}
+html,body{height:100%}
+body{margin:0;background:
+radial-gradient(1100px 520px at 8% -8%,rgba(43,127,255,.16),transparent 62%),
+radial-gradient(900px 480px at 96% 4%,rgba(245,180,0,.18),transparent 58%),
+radial-gradient(760px 520px at 50% 110%,rgba(34,197,94,.12),transparent 60%),
+#eef1f6;font-family:"Inter","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;color:#1f2329}
+.preview-stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:18px;padding:28px}
+.preview-side{flex:none;width:236px}
+.dtp-mini{appearance:none;display:block;width:100%;box-sizing:border-box;border:1px solid var(--dtp-line);border-radius:12px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#fff) 94%,transparent);box-shadow:0 6px 18px rgba(15,23,42,.06);color:inherit;text-align:left;padding:9px 10px 10px;cursor:pointer;font-family:inherit}
+.dtp-mini:hover{background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#fff) 100%,transparent);box-shadow:0 8px 22px rgba(15,23,42,.1);border-color:rgba(43,127,255,.22)}
+.dtp-mini-head{display:flex;align-items:center;gap:6px}
+.dtp-mini-mark{flex:none;width:15px;height:15px;border-radius:5px;background:linear-gradient(90deg,var(--dtp-blue) 0 33%,var(--dtp-green) 33% 66%,var(--dtp-yellow) 66% 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.dtp-mini-label{color:var(--dtp-faint);font-size:10.5px;white-space:nowrap}
+.dtp-mini-total{margin-left:auto;color:var(--dtp-text);font-size:13px;font-weight:650;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dtp-mini-row{display:flex;align-items:center;gap:6px;margin-top:5px;min-width:0}
+.dtp-mini-name{flex:0 1 auto;min-width:0;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dtp-muted);font-size:10.5px}
+.dtp-mini-track{flex:1 1 auto;min-width:12px;display:flex;height:6px;border-radius:999px;background:var(--dtp-track);overflow:hidden}
+.dtp-mini-track>span{display:block;height:100%;min-width:0}
+.dtp-mini-value{flex:none;color:var(--dtp-text);font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dtp-mini-bar{display:flex;width:100%;height:7px;margin-top:8px;border-radius:999px;background:var(--dtp-track);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(15,23,42,.03)}
+.dtp-mini-bar>span{display:block;height:100%;min-width:0}
+.preview-panel{width:min(1080px,100%);max-height:calc(100vh - 56px);background:color-mix(in srgb,var(--dsw-alias-bg-layer-1,#fff) 90%,transparent);animation:none}
+@media (max-width:760px){.preview-stage{padding:12px}.preview-panel{max-height:calc(100vh - 24px)}}
+</style>
+</head>
+<body>
+<div class="preview-stage">
+	<div class="preview-side">
+		<button type="button" class="dtp-root dtp-mini">
+			<span class="dtp-mini-head">
+				<span class="dtp-mini-mark" aria-hidden="true"></span>
+				<span class="dtp-mini-label">近 7 天</span>
+				<span class="dtp-mini-total">178.9M tokens</span>
+			</span>
+			<span class="dtp-mini-row">
+				<span class="dtp-mini-name" title="deepseek-flash">deepseek-flash</span>
+				<span class="dtp-mini-track" aria-hidden="true"><span class="dtp-bar-input" style="width:0.330%"></span><span class="dtp-bar-output" style="width:0.256%"></span><span class="dtp-bar-cache" style="width:99.414%"></span></span>
+				<span class="dtp-mini-value">173.5M</span>
+			</span>
+			<span class="dtp-mini-row">
+				<span class="dtp-mini-name" title="iq3_s">iq3_s</span>
+				<span class="dtp-mini-track" aria-hidden="true"><span class="dtp-bar-input" style="width:0.504%"></span><span class="dtp-bar-output" style="width:0.158%"></span><span class="dtp-bar-cache" style="width:2.489%"></span></span>
+				<span class="dtp-mini-value">5.47M</span>
+			</span>
+			<span class="dtp-mini-bar" aria-hidden="true"><span class="dtp-bar-input" style="width:2.624%"></span><span class="dtp-bar-output" style="width:0.329%"></span><span class="dtp-bar-cache" style="width:97.047%"></span></span>
+		</button>
+	</div>
+	<div class="dtp-modal preview-panel dtp-root">
+		<button type="button" class="dtp-close" aria-label="关闭" title="关闭">
+			<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+		</button>
+		<div class="dtp-head">
+			<h2 class="dtp-title"><span class="dtp-title-mark" aria-hidden="true"><i></i></span>最近 Token 消耗</h2>
+		</div>
+		<div class="dtp-toolbar">
+			<div class="dtp-tabs" role="group" aria-label="分组方式">
+				<button type="button" class="dtp-tab is-active" aria-pressed="true">按模型</button>
+				<button type="button" class="dtp-tab" aria-pressed="false">按时间</button>
+			</div>
+			<div class="dtp-tabs" role="group" aria-label="时间范围">
+				<button type="button" class="dtp-tab is-active" aria-pressed="true">7 天</button>
+				<button type="button" class="dtp-tab" aria-pressed="false">30 天</button>
+				<button type="button" class="dtp-tab" aria-pressed="false">全部</button>
+			</div>
+			<button type="button" class="dtp-refresh" title="刷新" aria-label="刷新">
+				<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13.5 2.5V6H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</button>
+			<span class="dtp-count">共 <b>23025</b> 条记录</span>
+		</div>
+		<div class="dtp-legend">
+			<span class="dtp-legend-item"><i class="dtp-dot dtp-dot-input" aria-hidden="true"></i>输入</span>
+			<span class="dtp-legend-item"><i class="dtp-dot dtp-dot-output" aria-hidden="true"></i>输出</span>
+			<span class="dtp-legend-item"><i class="dtp-dot dtp-dot-cache" aria-hidden="true"></i>缓存</span>
+		</div>
+
+		<div class="dtp-rows">
+			<div class="dtp-model">
+				<div class="dtp-model-head">
+					<span class="dtp-model-name" title="iq3_s">iq3_s</span>
+					<span class="dtp-model-total">总 token: <b>1,748,026,091</b><span class="dtp-model-cost">· $0.0000</span></span>
+				</div>
+				<div class="dtp-track" role="img" aria-label="输入 151,203,441，输出 12,884,530，缓存 1,583,938,120">
+					<span class="dtp-bar-input" style="width:8.649%"></span>
+					<span class="dtp-bar-output" style="width:0.737%"></span>
+					<span class="dtp-bar-cache" style="width:90.614%"></span>
+				</div>
+			</div>
+			<div class="dtp-model">
+				<div class="dtp-model-head">
+					<span class="dtp-model-name" title="qwen3.8-27b-gsq">qwen3.8-27b-gsq</span>
+					<span class="dtp-model-total">总 token: <b>612,304,882</b><span class="dtp-model-cost">· $0.0000</span></span>
+				</div>
+				<div class="dtp-track" role="img" aria-label="输入 66,100,000，输出 8,204,882，缓存 538,000,000">
+					<span class="dtp-bar-input" style="width:3.781%"></span>
+					<span class="dtp-bar-output" style="width:0.469%"></span>
+					<span class="dtp-bar-cache" style="width:30.778%"></span>
+				</div>
+			</div>
+			<div class="dtp-model">
+				<div class="dtp-model-head">
+					<span class="dtp-model-name" title="deepseek-flash">deepseek-flash</span>
+					<span class="dtp-model-total">总 token: <b>38,451,200</b><span class="dtp-model-cost">· $2.6107</span></span>
+				</div>
+				<div class="dtp-track" role="img" aria-label="输入 12,300,000，输出 1,151,200，缓存 25,000,000">
+					<span class="dtp-bar-input" style="width:0.704%"></span>
+					<span class="dtp-bar-output" style="width:0.066%"></span>
+					<span class="dtp-bar-cache" style="width:1.430%"></span>
+				</div>
+			</div>
+		</div>
+
+		<div class="dtp-cards">
+			<article class="dtp-card">
+				<div class="dtp-card-top">
+					<div class="dtp-card-id">
+						<div class="dtp-card-model" title="iq3_s">iq3_s</div>
+						<div class="dtp-card-sub" title="D:\DeepSeekwork\dsh-market · main · a1b2c3d4">dsh-market · main · a1b2c3d4</div>
+					</div>
+					<div class="dtp-card-amount">
+						<div class="dtp-card-total">20,350</div>
+						<div class="dtp-card-time">10月26日 11:17</div>
+					</div>
+				</div>
+				<div class="dtp-card-foot">
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-input" aria-hidden="true"></i>输入 <b>147</b></span>
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-output" aria-hidden="true"></i>输出 <b>778</b></span>
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-cache" aria-hidden="true"></i>缓存读取 <b>19,425</b></span>
+					<span class="dtp-cost">费用 <b>$0.0000</b></span>
+					<button type="button" class="dtp-view" aria-expanded="false">查看内容</button>
+				</div>
+			</article>
+			<article class="dtp-card">
+				<div class="dtp-card-top">
+					<div class="dtp-card-id">
+						<div class="dtp-card-model" title="qwen3.8-27b-gsq">qwen3.8-27b-gsq</div>
+						<div class="dtp-card-sub" title="D:\DeepSeekwork\token-panel · feat/token-panel · e7f8a9b0">token-panel · feat/token-panel · e7f8a9b0</div>
+					</div>
+					<div class="dtp-card-amount">
+						<div class="dtp-card-total">94,426</div>
+						<div class="dtp-card-time">10月26日 10:42</div>
+					</div>
+				</div>
+				<div class="dtp-card-foot">
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-input" aria-hidden="true"></i>输入 <b>4,210</b></span>
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-output" aria-hidden="true"></i>输出 <b>1,902</b></span>
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-cache" aria-hidden="true"></i>缓存读取 <b>88,314</b></span>
+					<span class="dtp-cost">费用 <b>$0.0000</b></span>
+					<button type="button" class="dtp-view" aria-expanded="false">查看内容</button>
+				</div>
+			</article>
+			<article class="dtp-card">
+				<div class="dtp-card-top">
+					<div class="dtp-card-id">
+						<div class="dtp-card-model" title="deepseek-flash">deepseek-flash</div>
+						<div class="dtp-card-sub" title="D:\DeepSeekwork · main · c3d4e5f6">DeepSeekwork · main · c3d4e5f6</div>
+					</div>
+					<div class="dtp-card-amount">
+						<div class="dtp-card-total">15,010</div>
+						<div class="dtp-card-time">10月25日 22:08</div>
+					</div>
+				</div>
+				<div class="dtp-card-foot">
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-input" aria-hidden="true"></i>输入 <b>1,890</b></span>
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-output" aria-hidden="true"></i>输出 <b>640</b></span>
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-cache" aria-hidden="true"></i>缓存读取 <b>12,480</b></span>
+					<span class="dtp-cost">费用 <b>$0.0021</b></span>
+					<button type="button" class="dtp-view" aria-expanded="false">查看内容</button>
+				</div>
+			</article>
+			<article class="dtp-card">
+				<div class="dtp-card-top">
+					<div class="dtp-card-id">
+						<div class="dtp-card-model" title="iq3_s">iq3_s</div>
+						<div class="dtp-card-sub" title="D:\DeepSeekwork\ScapeForge · dev · f9a0b1c2">ScapeForge · dev · f9a0b1c2</div>
+					</div>
+					<div class="dtp-card-amount">
+						<div class="dtp-card-total">26,139</div>
+						<div class="dtp-card-time">10月25日 18:36</div>
+					</div>
+				</div>
+				<div class="dtp-card-foot">
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-input" aria-hidden="true"></i>输入 <b>315</b></span>
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-output" aria-hidden="true"></i>输出 <b>1,204</b></span>
+					<span class="dtp-stat"><i class="dtp-dot dtp-dot-cache" aria-hidden="true"></i>缓存读取 <b>24,620</b></span>
+					<span class="dtp-cost">费用 <b>$0.0000</b></span>
+					<button type="button" class="dtp-view" aria-expanded="false">查看内容</button>
+				</div>
+			</article>
+		</div>
+		<div class="dtp-note dtp-billing" title="本地模型（llama.cpp / Ollama 等本机服务）：$0&#10;平台 API：官方定价，USD / 1M tokens&#10;DeepSeek 官方：输入 $0.15 · 缓存命中 $0.003 · 输出 $0.60；峰时（工作日 UTC 01–04、06–10）×2&#10;未登记的模型显示「未定价」，不按 $0 计">计费：本地模型 $0 · 平台 API 按官方价 · 合计 <b>$2.6107</b></div>
+		<div class="dtp-note">更新于 11:17</div>
+	</div>
+</div>
+</body>
+</html>
