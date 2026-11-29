@@ -65,6 +65,7 @@ DeepSeek 官方峰段：**UTC 01:00–04:00、06:00–10:00（北京工作日）
 
 - 只读本地会话日志（`$DSH_HOME/sessions`），**不联网、不写回、不上传**
 - 面板 API：`GET /token-panel/api/stats?range=7d|30d|all`，同源、无鉴权头外泄
+- API 路由先过宿主访问栅栏 `connection.requestRejection(request)`（挡 DNS 重绑定与未登录的浏览器请求）；宿主未提供该服务时退回插件自带的回环 Host + 同源 Origin 校验，非本机请求一律 403
 - 不向模型侧添加任何可见内容
 
 ## 截图
