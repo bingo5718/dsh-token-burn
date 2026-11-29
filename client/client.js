@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-	id: "dsh-token-panel",
+	id: "dsh-token-burn",
 	factory: (require) => {
 		var module = { exports: {} };
 		var exports = module.exports;
@@ -116,7 +116,7 @@ window.__ModuleLoader__.load({
 .dtp-detail-k{width:56px}
 }
 `;
-		const STYLE_ID = "dsh-token-panel/TokenPanel.css";
+		const STYLE_ID = "dsh-token-burn/TokenPanel.css";
 		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(STYLE_ID) + "]") === null) {
 			const tag = document.createElement("style");
 			tag.dataset.plugin = "dsh-token-panel";
