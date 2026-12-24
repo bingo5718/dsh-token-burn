@@ -49,6 +49,27 @@ test("未登记模型返回 null，不当免费", () => {
 	assert.equal(costOf(usage({ provider: "some-cloud", model: "mystery-9b" })), null);
 });
 
+test("deepseek-v4-pro 官方价：谷价 / 峰价翻倍", () => {
+	assert.equal(pricingFor({ provider: "deepseek-account", model: "deepseek-v4-pro" }).kind, "api");
+	assert.ok(Math.abs(costOf(usage({ model: "deepseek-v4-pro" })) - (0.66 + 0.022 + 1.98)) < 1e-12);
+	assert.ok(Math.abs(costOf(usage({ model: "deepseek-v4-pro", ts: PEAK })) - 2 * (0.66 + 0.022 + 1.98)) < 1e-12);
+});
+
+test("旧模型名 deepseek-v4-flash / vision-exp 按 Flash 价", () => {
+	for (const model of ["deepseek-v4-flash", "deepseek-v4-flash-vision-exp"]) {
+		assert.ok(Math.abs(costOf(usage({ model })) - (0.15 + 0.003 + 0.6)) < 1e-12, model);
+	}
+});
+
+test("中国法定节假日全天谷价，调休上班的周末仍是谷价", () => {
+	assert.equal(peakPhaseAt(Date.parse("2026-10-01T02:00:00Z")), "offPeak"); // 国庆周四
+	assert.equal(peakPhaseAt(Date.parse("2026-09-25T02:00:00Z")), "offPeak"); // 中秋周五
+	assert.equal(peakPhaseAt(Date.parse("2026-10-08T02:00:00Z")), "peak"); // 节后周四
+	assert.equal(peakPhaseAt(Date.parse("2026-01-04T02:00:00Z")), "offPeak"); // 周日调休上班
+	assert.equal(peakPhaseAt(Date.parse("2027-02-08T02:00:00Z")), "offPeak"); // 2027 春节周一
+	assert.ok(Math.abs(costOf(usage({ ts: Date.parse("2026-10-01T02:00:00Z") })) - (0.15 + 0.003 + 0.6)) < 1e-12);
+});
+
 test("用户价表：声明本地 provider 与补价表", () => {
 	writeFileSync(
 		configPath,

@@ -31,11 +31,13 @@ dsh plugin add dsh-token-burn
 
 | 模型 | 输入 | 缓存命中 | 输出 | 峰谷 |
 | --- | --- | --- | --- | --- |
-| `deepseek-flash` / `deepseek-v4.1-flash` | 0.15 | 0.003 | 0.60 | 峰时 ×2 |
+| `deepseek-flash` / `deepseek-v4.1-flash`（V4.1-Flash-1214） | 0.15 | 0.003 | 0.60 | 峰时 ×2 |
+| `deepseek-v4-pro`（V4-Pro-0813） | 0.66 | 0.022 | 1.98 | 峰时 ×2 |
+| `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp`（旧名，按 Flash 价） | 0.15 | 0.003 | 0.60 | 峰时 ×2 |
 | `hy3` | 0.14 | 0.035 | 0.58 | — |
 | `qwen3.8-flash` | 0.15 | 0.016 | 0.47 | — |
 
-DeepSeek 官方峰段：**UTC 01:00–04:00、06:00–10:00（北京工作日）**按峰价，周末全天谷价；计费逐次调用判定。节假日表未建模。
+DeepSeek 官方峰段：**UTC 01:00–04:00、06:00–10:00（即北京时间周一至周五 9:00–12:00、14:00–18:00，中国法定节假日除外）**按峰价；周末及中国法定节假日全天谷价。计费逐次调用判定。内置 2026–2027 年中国法定节假日表（来源：国务院办公厅 2026、2027 年节假日安排通知），每年 11 月新安排公布后更新 `lib/pricing.js` 的 `CN_HOLIDAYS`。
 
 ### 自定义价表 / 声明本地 provider
 
@@ -65,7 +67,7 @@ DeepSeek 官方峰段：**UTC 01:00–04:00、06:00–10:00（北京工作日）
 
 - 只读本地会话日志（`$DSH_HOME/sessions`），**不联网、不写回、不上传**
 - 面板 API：`GET /token-panel/api/stats?range=7d|30d|all`，同源、无鉴权头外泄
-- API 路由先过宿主访问栅栏 `connection.requestRejection(request)`（挡 DNS 重绑定与未登录的浏览器请求）；宿主未提供该服务时退回插件自带的回环 Host + 同源 Origin 校验，非本机请求一律 403
+- API 路由向 DSH WebServer 声明 `auth: "required"`，由宿主的 Connection 准入校验拦截未登录与跨源请求（DSH 0.3.0 起 `connection.requestRejection` 已移除，改用路由级鉴权）
 - 不向模型侧添加任何可见内容
 
 ## 截图
@@ -98,7 +100,7 @@ cordis.patch.yml bundle 入口（插入一个 host row）
 ## 已知边界
 
 - 价表按需维护；未登记的模型显示「未定价」而不是猜一个价
-- 节假日不建模，节假日当天按工作日峰段估算（可能偏高）
+- 中国法定节假日按 2026–2027 年国务院公告建模；之后年份公告发布前，节假日会按工作日峰段估算
 - 会话日志目录不可读时面板显示为空与错误提示，不影响 DSH 本身
 
 ## License
