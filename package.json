@@ -2,7 +2,7 @@
   "name": "dsh-token-burn",
   "displayName": "Token 消耗",
   "icon": "./icon.svg",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "DeepSeek Harness 的 Token 消耗面板：侧边栏小卡（近 7 天总量 + 前 3 模型 token 条）与完整面板（按模型/按时间、输入/输出/缓存堆叠条），并区分本地模型($0)与平台 API 的官方计价。",
   "type": "module",
   "main": "lib/index.js",
@@ -39,7 +39,7 @@
   "homepage": "https://github.com/bingo5718/dsh-token-burn#readme",
   "engines": {
     "node": ">=20",
-    "dsh": "^0.3.0-rc.2 || ^0.4.0-rc.1"
+    "dsh": ">=0.3.0-rc.2"
   },
   "scripts": {
     "test": "node --test test/pricing.test.mjs"
@@ -52,7 +52,7 @@
       "platform": "web"
     },
     "compatibility": {
-      "dsh": "^0.3.0-rc.2 || ^0.4.0-rc.1"
+      "dsh": ">=0.3.0-rc.2"
     }
   },
   "license": "MIT"
